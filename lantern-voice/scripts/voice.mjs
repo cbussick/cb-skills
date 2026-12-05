@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-import { resolve, join, isAbsolute } from 'node:path';
+import { join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { inspectScene, buildNarration } from './build.mjs';
 import { getVoice } from './speech.mjs';
 import { createGoogleSynthesizer } from './googleSpeech.mjs';
 
-const skillDirectory = fileURLToPath(new URL('../', import.meta.url));
-const installer = resolve(skillDirectory, '../lantern/scripts/lantern.sh');
+const installer = fileURLToPath(new URL('./lantern.sh', import.meta.url));
 const dataDirectory = process.env.LANTERN_VOICE_HOME ?? join(process.env.XDG_DATA_HOME ?? join(process.env.HOME, '.local/share'), 'lantern-voice');
 
 function run(command, args) {

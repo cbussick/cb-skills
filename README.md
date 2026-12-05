@@ -65,8 +65,8 @@ folders managed by `install.sh` and can conflict with its links.
 
 ### Local skill policy
 
-`skills-policy.json` records generated overrides for downloaded skills. Its
-`manualOnly` list currently contains only Anatomy. `scripts/apply-skill-policy.mjs` sets
+`skills-policy.json` records generated overrides for downloaded skills. For skills
+in `manualOnly`, `scripts/apply-skill-policy.mjs` sets
 `disable-model-invocation: true` in their `SKILL.md` frontmatter and
 `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, creating that
 metadata file if needed. Other metadata and upstream body text are preserved.
@@ -100,8 +100,7 @@ defaults are unchanged: `review-animations`, `prototype`, `pick-ui-library`, and
 `learn-taste` are manual-only. Cross-skill references can still direct an agent
 to read a manual-only skill as reference material.
 
-Invoke Anatomy explicitly with `/skill:anatomy` in Pi, `/anatomy` in Claude Code,
-or `$anatomy` in Codex. Reload or start a new agent session after changing policy.
+Reload or start a new agent session after changing policy.
 
 Run policy and installer/update tests without downloading updates:
 
@@ -156,25 +155,6 @@ adding it and reload or start a new agent session to discover it.
    `OBSIDIAN_VAULT_PATH` to your existing vault and `OBSIDIAN_VAULT_CLI_DIR` to
    the CLI checkout. Use absolute paths for both.
 
-### Lantern technical explainers (manual only)
-
-`lantern` creates animated, step-through explanations of code, plans,
-architecture, algorithms, bugs, or diffs. It is excluded from automatic model
-invocation. Use `/skill:lantern <topic>` in Pi, `/lantern <topic>` in Claude Code,
-or `$lantern <topic>` in Codex.
-
-After linking skills, install its pinned toolkit and optional Chromium checks:
-
-```bash
-bash lantern/scripts/lantern.sh setup
-bash lantern/scripts/lantern.sh browser
-```
-
-The toolkit stays in the user's data directory, not in this repo. Create an
-independent workspace with `bash lantern/scripts/lantern.sh new <new-directory>`.
-See [portable setup and updates](lantern/references/setup.md) for prerequisites,
-storage overrides, and verification. No dotfiles changes are required.
-
 ### Lantern Voice (manual only)
 
 `lantern-voice` produces a complete English- or German-narrated explainer from a topic,
@@ -187,7 +167,7 @@ node lantern-voice/scripts/voice.mjs setup
 ./scripts/install.sh
 ```
 
-It shares the Lantern installer, not the `/lantern` skill workflow. Install
+Lantern Voice bundles the installer for its pinned Lantern toolkit. Install
 `gcloud` using [Google's CLI installer](https://docs.cloud.google.com/sdk/docs/install-sdk).
 Then run `gcloud init --console-only` in your terminal to sign in and select the
 Google Cloud project to use for speech. The skill uses that

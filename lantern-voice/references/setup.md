@@ -1,9 +1,8 @@
 # Setup and commands
 
 This skill uses Google Cloud Text-to-Speech with English and German Chirp 3 HD voices.
-It shares the adjacent
-`lantern/scripts/lantern.sh` installer and its upstream pin; keep both directories
-when syncing `cb-skills`.
+The skill bundles its toolkit installer (`scripts/lantern.sh`) and pins the Lantern
+commit in `upstream-revision`.
 
 ## Install on a machine
 
@@ -25,7 +24,7 @@ There is no extra Google client-library dependency.
 
 `LANTERN_VOICE_HOME` overrides the voice data directory; use an absolute path.
 `LANTERN_HOME` controls the shared Lantern installation. The upstream toolkit
-requires URL-safe paths without spaces; the shared installer checks them.
+requires URL-safe paths without spaces; the bundled installer checks them.
 
 Keep credentials, cached speech, generated workspaces, and output out of the
 config repo. Cached speech can contain private narration; remove its data
@@ -153,8 +152,9 @@ node --test lantern-voice/tests/*.test.mjs
 
 The browser integration test is skipped unless `LANTERN_TEST_WORKSPACE` points
 to a disposable Lantern workspace. The test writes fixture scenes and output in
-that workspace. Install Chromium through the shared Lantern helper; use its
-existing setup guide for Ubuntu 26.04's compatibility override. Then run:
+that workspace. From `cb-skills`, install the matching Chromium build with
+`bash lantern-voice/scripts/lantern.sh browser`. On Ubuntu 26.04 x64, prefix
+that command with `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`. Then run:
 
 ```bash
 LANTERN_TEST_WORKSPACE=/absolute/disposable/workspace \
