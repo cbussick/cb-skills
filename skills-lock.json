@@ -15,13 +15,6 @@
       "skillPath": "skills/animate/SKILL.md",
       "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102"
     },
-    "ask-matt": {
-      "source": "mattpocock/skills",
-      "ref": "v1.3.1",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/ask-matt/SKILL.md",
-      "computedHash": "7478d83b3abbc490b705a279d2f00c4831351474373fe0449f45bf3a1c205db1"
-    },
     "break-ui": {
       "source": "emilkowalski/skills",
       "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
@@ -103,26 +96,12 @@
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7"
     },
-    "handoff": {
-      "source": "mattpocock/skills",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7"
-    },
     "img2threejs": {
       "source": "img2threejs/img2threejs",
       "commit": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6",
       "sourceType": "github",
       "skillPath": "SKILL.md",
       "computedHash": "d5000e85e70990dc597105ee5a6476fae0bd34b208d3b22d61ee6cc3a0cfb9cb"
-    },
-    "implement": {
-      "source": "mattpocock/skills",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "560465496ad0669329993bfdd0604e5c93b5c2446309a76f486040010b063908"
     },
     "improve-animations": {
       "source": "emilkowalski/skills",
@@ -187,58 +166,12 @@
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "computedHash": "87a9905ad75237faf9d320bd8ca4b2b238c71c62ef20b057f8a42c08baf7889e"
     },
-    "teach": {
-      "source": "mattpocock/skills",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/teach/SKILL.md",
-      "computedHash": "31bb3eed09dd2787e290e933def99fbf7d65044a29119c224af47c01404ab228"
-    },
-    "to-questionnaire": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/to-questionnaire/SKILL.md",
-      "computedHash": "0bcb2b31a45a3d176daa07c16d6532ee7819b802de081090c3fa856702767b13"
-    },
-    "to-spec": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/to-spec/SKILL.md",
-      "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda"
-    },
-    "to-tickets": {
-      "source": "mattpocock/skills",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "17496514c92954f68eacdf2b1221e2ddb39fa231b83f03c70bc7d4422f704b2d"
-    },
-    "triage": {
-      "source": "mattpocock/skills",
-      "ref": "v1.3.1",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/triage/SKILL.md",
-      "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb"
-    },
     "wait-what": {
       "source": "mattpocock/skills",
       "ref": "v1.3.1",
       "sourceType": "github",
       "skillPath": "skills/productivity/wait-what/SKILL.md",
       "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c"
-    },
-    "wayfinder": {
-      "source": "mattpocock/skills",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": "bd82983c105881f6cb0c15e5d029c0d5fca756939b69eebe94e49003069a276f"
-    },
-    "writing-for-agents": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca"
     }
   }
 }
