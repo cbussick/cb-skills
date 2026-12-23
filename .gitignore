@@ -1,4 +1,5 @@
 .DS_Store
 .agents/skills/
+.agents/policy-inputs/
 .claude/skills/
 .env

@@ -13,42 +13,15 @@ targetRoots=(
 shopt -s nullglob
 skillFiles=("$repoRoot"/*/SKILL.md)
 
-if [[ -f $lockFile ]]; then
-  if ! command -v node >/dev/null 2>&1; then
-    echo "Node.js is required to verify $lockFile" >&2
-    exit 1
-  fi
-
-  missingSkills=$(node -e '
-    const fs = require("fs");
-    const path = require("path");
-    const [lockFile, managedSkillsRoot] = process.argv.slice(1);
-    const lock = JSON.parse(fs.readFileSync(lockFile, "utf8"));
-    const missingSkills = Object.keys(lock.skills).filter(
-      (skillName) => !fs.existsSync(path.join(managedSkillsRoot, skillName, "SKILL.md")),
-    );
-    process.stdout.write(missingSkills.join("\n"));
-  ' "$lockFile" "$managedSkillsRoot")
-
-  if [[ -n $missingSkills ]]; then
-    echo "Restore locked skills before installing global links:" >&2
-    printf '%s\n' "$missingSkills" >&2
-    echo "Run: npx --yes skills@latest experimental_install" >&2
-    exit 1
-  fi
-
-  # A restored checkout may still have downloaded skills removed from the lock.
-  # Only link third-party skills that this repo currently declares.
-  while IFS= read -r skillName; do
-    skillFiles+=("$managedSkillsRoot/$skillName/SKILL.md")
-  done < <(node -e '
-    const fs = require("fs");
-    const lock = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-    for (const name of Object.keys(lock.skills)) console.log(name);
-  ' "$lockFile")
-else
-  skillFiles+=("$managedSkillsRoot"/*/SKILL.md)
+# Capture the exit status before touching policy files or global links.
+if ! verifiedNames=$(node "$repoRoot/scripts/verify-skills.mjs"); then
+  echo "Inspect $lockFile and the downloaded skills. To restore reviewed versions, run:" >&2
+  echo "npx --yes skills@1.10.1 experimental_install --frozen-lockfile" >&2
+  exit 1
 fi
+while IFS= read -r skillName; do
+  [[ -n $skillName ]] && skillFiles+=("$managedSkillsRoot/$skillName/SKILL.md")
+done <<< "$verifiedNames"
 
 if ((${#skillFiles[@]} == 0)); then
   echo "No skills found in $repoRoot" >&2

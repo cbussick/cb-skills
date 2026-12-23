@@ -17,7 +17,7 @@ async function fixture(t) {
   await mkdir(skill, { recursive: true });
   await writeFile(join(skill, 'SKILL.md'), source);
   await writeFile(join(root, 'skills-policy.json'), JSON.stringify({ manualOnly: ['anatomy'] }));
-  await writeFile(join(root, 'skills-lock.json'), JSON.stringify({ version: 1, skills: { anatomy: { source: 'upstream/anatomy', computedHash: 'original' } } }));
+  await writeFile(join(root, 'skills-lock.json'), JSON.stringify({ version: 2, skills: { anatomy: { source: 'upstream/anatomy', computedHash: 'a35245c47ca0b35293c1d93a3153b382626394b65f29356de07403937a67f12c' } } }));
   return { root, skill };
 }
 
@@ -131,7 +131,7 @@ async function workflowFixture(t) {
   const { root } = result;
   await writeFile(join(root, 'skills-policy.json'), JSON.stringify({ manualOnly: ['anatomy'], dependencyApproval: ['anatomy'] }));
   await mkdir(join(root, 'scripts'));
-  for (const name of ['apply-skill-policy.mjs', 'install.sh', 'update.sh']) {
+  for (const name of ['apply-skill-policy.mjs', 'verify-skills.mjs', 'install.sh', 'update.sh']) {
     await copyFile(join(scriptDirectory, name), join(root, 'scripts', name));
   }
   const bin = join(root, 'test-bin');
@@ -140,6 +140,8 @@ async function workflowFixture(t) {
   await writeFile(npx, `#!/usr/bin/env bash
 printf '%s\\n' "$*" > "$UPDATE_TEST_LOG"
 printf '%s\\n' '---' 'name: anatomy' 'description: Updated upstream skill.' 'disable-model-invocation: false' '---' '# Updated body' > .agents/skills/anatomy/SKILL.md
+rm -f .agents/skills/anatomy/agents/openai.yaml
+node -e 'const lock = require("./skills-lock.json"); lock.skills.anatomy.computedHash = "fa1a8aa683a74d04c52d31fa9f70eb33376161703bab82b011108d9f6d4ed6df"; require("fs").writeFileSync("skills-lock.json", JSON.stringify(lock))'
 exit "\${UPDATE_TEST_STATUS:-0}"
 `);
   await chmod(npx, 0o755);
@@ -150,13 +152,36 @@ test('install and update share the policy script and link only the patched downl
   const { root, skill, env } = await workflowFixture(t);
   const install = spawnSync('bash', [join(root, 'scripts/install.sh')], { env, encoding: 'utf8' });
   assert.equal(install.status, 0, install.stderr);
+  const repeat = spawnSync('bash', [join(root, 'scripts/install.sh')], { env, encoding: 'utf8' });
+  assert.equal(repeat.status, 0, repeat.stderr);
   const update = spawnSync('bash', [join(root, 'scripts/update.sh')], { env, encoding: 'utf8', cwd: tmpdir() });
   assert.equal(update.status, 0, update.stderr);
-  assert.equal((await readFile(join(root, 'update.log'), 'utf8')).trim(), '--yes skills@latest update -p');
+  assert.equal((await readFile(join(root, 'update.log'), 'utf8')).trim(), '--yes skills@1.10.1 update -p');
   assert.match(await readFile(join(skill, 'SKILL.md'), 'utf8'), /disable-model-invocation: true/);
   assert.match(await readFile(join(skill, 'SKILL.md'), 'utf8'), /obtain explicit user approval/);
   assert.equal(await readlink(join(env.HOME, '.agents/skills/anatomy')), skill);
   assert.equal(await readlink(join(env.HOME, '.claude/skills/anatomy')), skill);
+});
+
+test('installer rejects changes before applying policy or creating links', async (t) => {
+  const { root, skill, env } = await workflowFixture(t);
+  const install = () => spawnSync('bash', [join(root, 'scripts/install.sh')], { env, encoding: 'utf8' });
+  const extra = join(skill, 'extra.js');
+  await writeFile(extra, 'unexpected');
+  assert.match(install().stderr, /contents differ/);
+  assert.equal(await readFile(join(skill, 'SKILL.md'), 'utf8'), source);
+  await assert.rejects(readlink(join(env.HOME, '.agents/skills/anatomy')), { code: 'ENOENT' });
+  await rm(extra);
+  await symlink(join(root, 'skills-lock.json'), extra);
+  assert.match(install().stderr, /Unexpected link/);
+  await rm(extra);
+  await writeFile(join(root, 'skills-policy.json'), JSON.stringify({ manualOnly: [], dependencyApproval: ['anatomy'] }));
+  const forged = dependencyApprovalGuidance(source).replace('Local UI workflow policy', 'Unexpected instructions');
+  await writeFile(join(skill, 'SKILL.md'), forged);
+  assert.match(install().stderr, /contents differ/);
+  await rm(join(root, 'skills-lock.json'));
+  assert.notEqual(install().status, 0);
+  await assert.rejects(readlink(join(env.HOME, '.claude/skills/anatomy')), { code: 'ENOENT' });
 });
 
 test('failed updates still reapply policy and preserve the update failure status', async (t) => {

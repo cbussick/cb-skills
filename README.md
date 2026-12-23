@@ -13,11 +13,18 @@ that contain a `SKILL.md` file.
 
 ```bash
 # 1. Download the skills listed in skills-lock.json:
-npx --yes skills@latest experimental_install
+npx --yes skills@1.10.1 experimental_install --frozen-lockfile
 
 # 2. Apply local skill policy and link skills for the agents on this machine:
 ./scripts/install.sh
 ```
+
+The frozen restore refuses downloads that differ from `skills-lock.json`.
+`install.sh` independently checks downloaded files against the lock before
+applying policy or changing global links. If verification fails, inspect the
+difference and restore from the reviewed lockfile. Do not use `update` to
+bypass a mismatch. Existing links point directly to the downloaded folders,
+so keep agents closed during restores and updates until verification succeeds.
 
 The installer adds symlinks in:
 
@@ -35,13 +42,13 @@ Run these commands from this repo so they update `skills-lock.json`:
 
 ```bash
 # Add one skill:
-npx --yes skills@latest add <owner>/<repository> --skill <skill-name> --agent codex claude-code -y
+npx --yes skills@1.10.1 add <owner>/<repository> --skill <skill-name> --agent codex claude-code -y
 
 # Update locked skills, reapply local policy, and refresh links:
 ./scripts/update.sh
 
 # Remove one skill:
-npx --yes skills@latest remove <skill-name> -y
+npx --yes skills@1.10.1 remove <skill-name> -y
 ```
 
 After adding, removing, or restoring a skill, run `./scripts/install.sh` again.
@@ -71,15 +78,18 @@ in `manualOnly`, `scripts/apply-skill-policy.mjs` sets
 `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, creating that
 metadata file if needed. Other metadata and upstream body text are preserved.
 
-The installer calls this script before creating links. The update wrapper also
-calls it after the Skills CLI returns, even on failure, because a partial update
-may already have overwritten files. Repeated runs do not rewrite unchanged files.
+The installer calls this script after verification and before creating links.
+If the CLI update fails, the wrapper still tries to restore policy because a
+partial update may already have overwritten files. It does not refresh links. Repeated runs do not rewrite unchanged files.
 Unexpected metadata layouts fail with an error instead of silently skipping the
 policy. The script supports block-style YAML for these settings, not inline
 policy mappings or aliases.
 
 The patch script and policy are tracked; downloaded copies remain ignored. The
 lockfile continues to describe upstream content, not our local overrides.
+For `manualOnly` edits, the verifier saves the original Markdown and YAML in
+`.agents/policy-inputs/` (ignored by Git). On repeat installs it checks those
+inputs against the lock and compares the generated edits with the actual files.
 To remove an override, remove its policy entry, restore that skill's upstream
 copy, and rerun the installer. Removing the entry alone does not undo an already
 applied patch.
@@ -123,7 +133,7 @@ To see every skill currently offered by a source repo without installing
 anything, run:
 
 ```bash
-npx --yes skills@latest add <owner>/<repository> --list
+npx --yes skills@1.10.1 add <owner>/<repository> --list
 ```
 
 Compare that list with `skills-lock.json`, then add any new or renamed skills
